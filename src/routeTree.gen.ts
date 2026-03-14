@@ -11,22 +11,27 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as PostgresQuickstartIndexRouteImport } from './routes/postgres/quickstart/index'
 import { Route as PostgresFormSimpleRouteImport } from './routes/postgres/form.simple'
 import { Route as PostgresFormAddressRouteImport } from './routes/postgres/form.address'
 
 const IndexLazyRouteImport = createFileRoute('/')()
+const PostgresQuickstartIndexLazyRouteImport = createFileRoute(
+  '/postgres/quickstart/',
+)()
 
 const IndexLazyRoute = IndexLazyRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
-const PostgresQuickstartIndexRoute = PostgresQuickstartIndexRouteImport.update({
-  id: '/postgres/quickstart/',
-  path: '/postgres/quickstart/',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const PostgresQuickstartIndexLazyRoute =
+  PostgresQuickstartIndexLazyRouteImport.update({
+    id: '/postgres/quickstart/',
+    path: '/postgres/quickstart/',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/postgres/quickstart/index.lazy').then((d) => d.Route),
+  )
 const PostgresFormSimpleRoute = PostgresFormSimpleRouteImport.update({
   id: '/postgres/form/simple',
   path: '/postgres/form/simple',
@@ -42,20 +47,20 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute
   '/postgres/form/address': typeof PostgresFormAddressRoute
   '/postgres/form/simple': typeof PostgresFormSimpleRoute
-  '/postgres/quickstart/': typeof PostgresQuickstartIndexRoute
+  '/postgres/quickstart/': typeof PostgresQuickstartIndexLazyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
   '/postgres/form/address': typeof PostgresFormAddressRoute
   '/postgres/form/simple': typeof PostgresFormSimpleRoute
-  '/postgres/quickstart': typeof PostgresQuickstartIndexRoute
+  '/postgres/quickstart': typeof PostgresQuickstartIndexLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexLazyRoute
   '/postgres/form/address': typeof PostgresFormAddressRoute
   '/postgres/form/simple': typeof PostgresFormSimpleRoute
-  '/postgres/quickstart/': typeof PostgresQuickstartIndexRoute
+  '/postgres/quickstart/': typeof PostgresQuickstartIndexLazyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -82,7 +87,7 @@ export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute
   PostgresFormAddressRoute: typeof PostgresFormAddressRoute
   PostgresFormSimpleRoute: typeof PostgresFormSimpleRoute
-  PostgresQuickstartIndexRoute: typeof PostgresQuickstartIndexRoute
+  PostgresQuickstartIndexLazyRoute: typeof PostgresQuickstartIndexLazyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -98,7 +103,7 @@ declare module '@tanstack/react-router' {
       id: '/postgres/quickstart/'
       path: '/postgres/quickstart'
       fullPath: '/postgres/quickstart/'
-      preLoaderRoute: typeof PostgresQuickstartIndexRouteImport
+      preLoaderRoute: typeof PostgresQuickstartIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/postgres/form/simple': {
@@ -122,7 +127,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
   PostgresFormAddressRoute: PostgresFormAddressRoute,
   PostgresFormSimpleRoute: PostgresFormSimpleRoute,
-  PostgresQuickstartIndexRoute: PostgresQuickstartIndexRoute,
+  PostgresQuickstartIndexLazyRoute: PostgresQuickstartIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

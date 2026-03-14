@@ -1,14 +1,14 @@
 import { type FC } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createLazyFileRoute } from '@tanstack/react-router'
 import { Space, Stack, Title } from '@mantine/core'
+import { useLocalStorage } from '@mantine/hooks'
 
+import { Content } from '@/components/content'
 import {
   TemplateRender,
   type TemplateRenderParams,
 } from './--features/template_render'
-import { Content } from '@/components/content'
 import { PostgresQuickStartForm } from './--features/form'
-import { useLocalStorage } from '@mantine/hooks'
 import { SyntaxHighlighting } from './--features/syntax_highlighting'
 
 export const PostgresQuickStartPage: FC = () => {
@@ -36,6 +36,6 @@ export const PostgresQuickStartPage: FC = () => {
   )
 }
 
-export const Route = createFileRoute('/postgres/quickstart/')({
+export const Route = createLazyFileRoute('/postgres/quickstart/')({
   component: PostgresQuickStartPage,
 })
