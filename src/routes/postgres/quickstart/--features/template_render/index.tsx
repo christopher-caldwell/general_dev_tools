@@ -6,6 +6,8 @@ import { CodeHighlightTabs } from '@mantine/code-highlight'
 import {
   POSTGRES_QUICKSTART_TEMPLATE,
   ADMIN_USER_QUICKSTART_TEMPLATE,
+  POSTGRES_TEARDOWN_TEMPLATE,
+  MIGRATE_USER_QUICKSTART_TEMPLATE,
 } from './sqlSetupTemplate'
 
 export const TemplateRender: FC<TemplateRenderProps> = ({
@@ -37,6 +39,16 @@ export const TemplateRender: FC<TemplateRenderProps> = ({
           code: renderResult.adminUserQuickStartScript,
           language: 'sql',
         },
+        {
+          fileName: 'run_as_migrate_user.sql',
+          code: renderResult.migrateUserQuickStartScript,
+          language: 'sql',
+        },
+        {
+          fileName: 'teardown.sql',
+          code: renderResult.teardownScript,
+          language: 'sql',
+        },
       ]}
     />
   )
@@ -54,6 +66,8 @@ type RenderResult =
       ok: true
       postgresUserQuickStartScript: string
       adminUserQuickStartScript: string
+      teardownScript: string
+      migrateUserQuickStartScript: string
     }
   | {
       ok: false
@@ -70,10 +84,17 @@ const renderTemplate = (params: TemplateRenderParams): RenderResult => {
       ADMIN_USER_QUICKSTART_TEMPLATE,
       params,
     )
+    const teardownScript = mustache.render(POSTGRES_TEARDOWN_TEMPLATE, params)
+    const migrateUserQuickStartScript = mustache.render(
+      MIGRATE_USER_QUICKSTART_TEMPLATE,
+      params,
+    )
     return {
       ok: true,
       postgresUserQuickStartScript,
       adminUserQuickStartScript,
+      teardownScript,
+      migrateUserQuickStartScript,
     }
   } catch (error) {
     console.error(error)
